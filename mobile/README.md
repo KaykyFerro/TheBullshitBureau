@@ -1,6 +1,6 @@
 # The Bullshit Bureau Mobile
 
-Aplicativo Android e iOS do The Bullshit Bureau, construído com **Capacitor 8.6.0**, Vite e plugins nativos. O app usa as mesmas matérias que o portal e o Pages CMS publicam no GitHub.
+Aplicativo Android e iOS do The Bullshit Bureau, versão **1.1.2**, construído com **Capacitor 8.6.0**, Vite e plugins nativos. O app usa as mesmas matérias que o portal e o Pages CMS publicam no GitHub.
 
 **Site:** https://kaykyferro.github.io/The-Bullshit-Bureau/  
 **Repositório:** https://github.com/KaykyFerro/The-Bullshit-Bureau  
@@ -143,6 +143,9 @@ No Xcode, selecione a equipe Apple, um simulador ou iPhone conectado e execute o
 O workflow incluso gera um app para **iOS Simulator**, sem assinatura. Para gerar IPA, instalar em iPhone físico via TestFlight ou enviar à App Store, são necessários certificado Apple Distribution, provisioning profile, Team ID e assinatura da conta Apple. O simulador não é um IPA distribuível.
 
 ## Builds automatizados
+
+Os workflows usam Node.js 22 e Java 21 para Android. O artefato APK debug e o pacote iOS Simulator são artefatos temporários do GitHub Actions, com retenção configurada em 14 dias; o pacote iOS não é um IPA assinado para aparelho físico.
+
 
 Os workflows ficam em `.github/workflows/`:
 
