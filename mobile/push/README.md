@@ -102,3 +102,9 @@ O Worker não recebe o texto integral das matérias nem dados pessoais. O D1 gua
 O cliente, Worker e workflow estão preparados, mas o envio remoto não é ativado automaticamente. É necessário criar o projeto Firebase, configurar APNs para iOS, criar o D1/Worker e cadastrar os arquivos de configuração, variáveis e secrets.
 
 Sem Firebase/Cloudflare configurados, o app ainda oferece compartilhamento, favoritos, modo leitura e armazenamento offline. Notificações locais podem alertar sobre novas matérias detectadas quando o app sincroniza; avisos remotos com o app fechado dependem do FCM e das credenciais.
+
+## Fluxo de notificação no repositório
+
+O workflow `.github/workflows/notify-mobile-push.yml` é acionado por alterações em `docs/data/posts.json` na branch `main` (ou manualmente). Ele compara o arquivo atual com a versão do commit anterior e seleciona apenas matérias cujo slug ainda não existia como publicação com status `published`. Edições de matérias já publicadas não são tratadas como novas publicações.
+
+O envio só acontece quando `PUSH_WORKER_URL` e `PUSH_PUBLISH_SECRET` estão configurados. Se estiverem ausentes, o workflow registra que o serviço não está configurado e termina sem enviar mensagens. O portal editorial continua estático; o Worker/D1 guardam somente os tokens técnicos necessários ao push.
