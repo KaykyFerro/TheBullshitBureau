@@ -326,7 +326,7 @@ A configuração do CMS não cria uma senha própria nem substitui as permissõe
 
 ### Imagens de capa atuais
 
-As sete matérias cadastradas possuem fotografias de capa externas, carregadas do Wikimedia Commons. Cada publicação guarda os campos de crédito, página da imagem e licença. O crédito e o link da licença são apresentados na página individual da matéria.
+As seis matérias cadastradas possuem fotografias de capa externas, carregadas do Wikimedia Commons. Cada publicação guarda os campos de crédito, página da imagem e licença. O crédito e o link da licença são apresentados na página individual da matéria.
 
 As imagens atuais usam as seguintes atribuições:
 
@@ -461,7 +461,7 @@ Para alterações de layout ou comportamento, faça commits em `docs/` ou na ent
 
 ## 12. Conteúdo atualmente cadastrado
 
-O arquivo `docs/data/posts.json` contém sete publicações, todas marcadas como publicadas:
+O arquivo `docs/data/posts.json` contém seis publicações, todas marcadas como publicadas:
 
 | Título | Editoria | Categoria |
 | --- | --- | --- |
@@ -527,6 +527,9 @@ O objetivo do The Bullshit Bureau é informar com rigor, contexto e transparênc
 
 ## 15. Aplicativo Android e iOS
 
+**Estado do mobile no repositório:** `mobile/package.json` está na versão `1.1.2`, com Capacitor `8.6.0`. O workflow Android gera um APK debug de teste (artefato retido por 14 dias); o workflow iOS gera um pacote para simulador, sem assinatura e sem distribuição como IPA. Push remoto continua opcional e depende de Firebase/APNs, Cloudflare Worker, D1 e segredos configurados.
+
+
 O projeto inclui o aplicativo **The Bullshit Bureau Mobile**, construído com Capacitor 8.6.0. Ele tem uma interface própria para celular, mas consome as mesmas notícias do portal e do Pages CMS.
 
 ### Recursos do aplicativo
@@ -557,7 +560,7 @@ Não existe cópia separada de notícias para o app e ele não altera o conteúd
 
 ### Redação mobile e permissões
 
-A versão 1.1.0 inclui uma área **Redação** na navegação inferior. Ela cria e edita matérias, permite rascunhos locais, upload de capas e publicação direta em `docs/data/posts.json`. Para conectar, use um Fine-grained GitHub token restrito ao repositório, com `Contents: Read and write`; a credencial é guardada no Android Keystore/iOS Keychain, nunca dentro do bundle. A tela inicial explica as permissões: notificações são opcionais, imagens são selecionadas pelo sistema apenas quando solicitadas e os recursos offline usam armazenamento privado sem pedir acesso amplo ao aparelho. Localização, contatos e microfone não são solicitados.
+A versão atual do aplicativo é 1.1.2. A área **Redação** na navegação inferior. Ela cria e edita matérias, permite rascunhos locais, upload de capas e publicação direta em `docs/data/posts.json`. Para conectar, use um Fine-grained GitHub token restrito ao repositório, com `Contents: Read and write`; a credencial é guardada no Android Keystore/iOS Keychain, nunca dentro do bundle. A tela inicial explica as permissões: notificações são opcionais, imagens são selecionadas pelo sistema apenas quando solicitadas e os recursos offline usam armazenamento privado sem pedir acesso amplo ao aparelho. Localização, contatos e microfone não são solicitados.
 
 ### Tecnologias mobile
 
