@@ -1,27 +1,33 @@
 # Notificações push do The Bullshit Bureau
 
-O app usa `@capacitor-firebase/messaging 8.6.0` com Firebase JS SDK 12.19.0 para receber **tokens FCM em Android e iOS**. Não instalamos `@capacitor/push-notifications` em paralelo: a documentação do plugin Firebase recomenda manter um único plugin de push, evitando conflitos.
+O aplicativo usa `@capacitor-firebase/messaging 8.6.0` com Firebase JS SDK 12.19.0 para receber tokens FCM em Android e iOS. O envio remoto com o app fechado depende de Firebase Cloud Messaging (FCM), APNs configurado no Firebase para iOS, Cloudflare Worker e Cloudflare D1 para guardar tokens de instalações.
 
-O envio remoto com o app fechado requer Firebase Cloud Messaging (FCM), APNs configurado no Firebase para iOS, um Cloudflare Worker e uma tabela D1 que guarda somente tokens de instalações. O jornal continua sem banco de dados editorial.
+O jornal e suas publicações continuam sem banco de dados editorial próprio.
+
+<div align="center">
+  <img src="https://img.shields.io/badge/PUSH-OPCIONAL-8a5b27?style=for-the-badge" alt="Push opcional">
+  <img src="https://img.shields.io/badge/FCM-FIREBASE-e8a23a?style=for-the-badge&logo=firebase&logoColor=white" alt="Firebase Cloud Messaging">
+  <img src="https://img.shields.io/badge/EDGE-CLOUDFLARE-f38020?style=for-the-badge&logo=cloudflare&logoColor=white" alt="Cloudflare">
+</div>
 
 ## 1. Criar o projeto Firebase
 
 1. Crie um projeto no [Firebase Console](https://console.firebase.google.com/).
 2. Ative Firebase Cloud Messaging.
-3. Adicione um app Android com o identificador `br.com.thebullshitbureau.app`.
+3. Adicione um app Android com identificador `br.com.thebullshitbureau.app`.
 4. Baixe `google-services.json`. Para desenvolvimento local, coloque-o em `mobile/android/app/google-services.json`.
 5. Adicione um app iOS com o mesmo Bundle ID.
-6. Baixe `GoogleService-Info.plist`. Coloque-o em `mobile/ios/App/App/GoogleService-Info.plist` e adicione o arquivo ao target **App** no Xcode.
+6. Baixe `GoogleService-Info.plist`. Coloque-o em `mobile/ios/App/App/GoogleService-Info.plist` e adicione-o ao target **App** no Xcode.
 7. No Firebase Console, envie a chave APNs (.p8), Key ID e Team ID da conta Apple.
 8. No Xcode, selecione o target App, habilite **Push Notifications** em Signing & Capabilities e configure a equipe de assinatura.
 
-Nunca versione `google-services.json`, `GoogleService-Info.plist`, chave APNs ou JSON de conta de serviço. Os arquivos de configuração estão no `.gitignore`.
+Nunca versione `google-services.json`, `GoogleService-Info.plist`, chave APNs ou JSON de conta de serviço.
 
 ### Builds por GitHub Actions
 
 O workflow Android aceita o secret `FIREBASE_GOOGLE_SERVICES_JSON_BASE64` com o conteúdo Base64 de `google-services.json`.
 
-O workflow iOS de simulador aceita `FIREBASE_GOOGLE_SERVICE_INFO_PLIST_BASE64` para copiar o plist durante a geração. Para testar push num iPhone real e gerar um IPA, também é necessário adicionar o arquivo ao target Xcode e configurar assinatura e APNs.
+O workflow iOS de simulador aceita `FIREBASE_GOOGLE_SERVICE_INFO_PLIST_BASE64` para copiar o plist durante o build. Para testar push num iPhone real e gerar IPA, também é necessário adicionar o arquivo ao target Xcode e configurar assinatura e APNs.
 
 ## 2. Criar o banco técnico D1 no Cloudflare
 
@@ -53,7 +59,7 @@ npx wrangler deploy
 - **FIREBASE_PROJECT_ID:** identificador do projeto Firebase.
 - **PUSH_PUBLISH_SECRET:** segredo aleatório compartilhado com GitHub Actions.
 
-A URL final terá o formato `https://the-bullshit-bureau-push.<sua-conta>.workers.dev`.
+A URL final terá formato semelhante a `https://the-bullshit-bureau-push.<sua-conta>.workers.dev`.
 
 Teste:
 
@@ -63,31 +69,29 @@ curl https://the-bullshit-bureau-push.<sua-conta>.workers.dev/health
 
 ## 4. Configurar o repositório GitHub
 
-No repositório `KaykyFerro/The-Bullshit-Bureau`, abra **Settings → Secrets and variables → Actions**.
-
-Crie:
+No repositório `KaykyFerro/TheBullshitBureau`, abra **Settings → Secrets and variables → Actions**.
 
 | Tipo | Nome | Valor |
-| --- | --- | --- |
+|---|---|---|
 | Variable | `PUSH_API_URL` | URL base do Worker, sem barra final |
 | Secret | `PUSH_WORKER_URL` | A mesma URL base do Worker |
 | Secret | `PUSH_PUBLISH_SECRET` | O mesmo segredo configurado no Worker |
 | Secret | `FIREBASE_GOOGLE_SERVICES_JSON_BASE64` | `google-services.json` codificado em Base64 |
 | Secret | `FIREBASE_GOOGLE_SERVICE_INFO_PLIST_BASE64` | `GoogleService-Info.plist` codificado em Base64 |
 
-A variável `PUSH_API_URL` é incorporada ao app no próximo build. O Worker e o GitHub Actions usam os secrets para enviar alertas de novas publicações. Os arquivos Firebase não são incorporados ao bundle HTML público.
+A variável `PUSH_API_URL` é incorporada ao app no próximo build. O Worker e o GitHub Actions usam secrets para enviar alertas de novas publicações.
 
-## 5. Como o fluxo funciona
+## 5. Fluxo de funcionamento
 
 1. O usuário ativa notificações no aplicativo.
 2. Firebase Messaging solicita permissão e obtém um token FCM do aparelho.
-3. O app envia o token e a plataforma para `POST /register`.
-4. Quando uma matéria nova passa para `published` em `docs/data/posts.json`, o workflow GitHub Actions identifica o slug recém-publicado.
+3. O app envia token e plataforma para `POST /register`.
+4. Quando uma matéria nova passa a `published` em `docs/data/posts.json`, o workflow GitHub Actions identifica o slug recém-publicado.
 5. O workflow chama `POST /notify`, protegido por segredo Bearer.
-6. O Worker envia a notificação por FCM para os dispositivos registrados.
-7. Quando o usuário toca no aviso, o app abre a matéria correspondente.
+6. O Worker envia a notificação pelo FCM aos dispositivos registrados.
+7. Ao tocar no aviso, o app abre a matéria correspondente.
 
-O Worker não recebe o texto integral das matérias nem dados pessoais. O D1 guarda somente token de instalação, plataforma e datas técnicas.
+O Worker não recebe o texto integral das matérias nem dados pessoais. O D1 guarda token de instalação, plataforma e datas técnicas.
 
 ## 6. Segurança e privacidade
 
@@ -103,7 +107,7 @@ O cliente, Worker e workflow estão preparados, mas o envio remoto não é ativa
 
 Sem Firebase/Cloudflare configurados, o app ainda oferece compartilhamento, favoritos, modo leitura e armazenamento offline. Notificações locais podem alertar sobre novas matérias detectadas quando o app sincroniza; avisos remotos com o app fechado dependem do FCM e das credenciais.
 
-## Fluxo de notificação no repositório
+## Workflow de novas publicações
 
 O workflow `.github/workflows/notify-mobile-push.yml` é acionado por alterações em `docs/data/posts.json` na branch `main` (ou manualmente). Ele compara o arquivo atual com a versão do commit anterior e seleciona apenas matérias cujo slug ainda não existia como publicação com status `published`. Edições de matérias já publicadas não são tratadas como novas publicações.
 
